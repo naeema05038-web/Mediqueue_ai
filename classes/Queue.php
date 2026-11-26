@@ -25,7 +25,7 @@ class Queue {
         $waitTime = 0;
 
         foreach ($queue as $token) {
-            if ($token['id'] == $tokenId) break; // এই টোকেনে পৌঁছে গেলে থামবে
+            if ($token['id'] == $tokenId) break; 
             $waitTime += $token['avg_minutes'];
         }
         return $waitTime;
