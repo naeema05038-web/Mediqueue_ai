@@ -29,7 +29,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $tokenNumber = $tokenClass->createToken($patient['id'], $serviceId, $symptoms, $aiResult['urgency']);
             
             $queue = new Queue(db());
-            $waitTime = $queue->calculateWaitTime($tokenNumber); য
+            $waitTime = $queue->calculateWaitTime($tokenNumber); 
             
             $message = "AI Agent analyzed your symptoms and booked Token #$tokenNumber!";
             $tokenData = ['number' => $tokenNumber, 'urgency' => $aiResult['urgency'], 'reason' => $aiResult['reason']];
