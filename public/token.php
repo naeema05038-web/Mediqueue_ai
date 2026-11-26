@@ -25,6 +25,7 @@ include 'includes/header.php';
                     <?php else: ?>
                         <p class="lead">Status: <strong>Waiting</strong></p>
                         <p>Urgency Level: <strong class="text-danger"><?= $token['urgency'] ?>/5</strong></p>
+                        <!-- এখানে ডাইনামিকালি পজিশন আপডেট হবে -->
                         <div class="spinner-border text-primary d-none" id="loading"></div>
                         <div class="alert alert-info" id="status-box">
                             Checking live queue status...
@@ -39,6 +40,7 @@ include 'includes/header.php';
     </div>
 </div>
 
+<!-- লাইভ আপডেটের জন্য JavaScript -->
 <script>
 async function updateQueueStatus() {
     try {
@@ -59,7 +61,7 @@ async function updateQueueStatus() {
 }
 
 <?php if($token && $token['status'] === 'waiting'): ?>
-setInterval(updateQueueStatus, 5000); 
+setInterval(updateQueueStatus, 5000); // প্রতি ৫ সেকেন্ডে আপডেট হবে
 updateQueueStatus();
 <?php endif; ?>
 </script>
