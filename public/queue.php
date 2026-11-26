@@ -12,7 +12,7 @@ include 'includes/header.php';
 <div class="d-flex justify-content-between align-items-center mb-4">
     <h2>Staff Queue Panel</h2>
     <span class="badge bg-primary fs-6">Live Updates Active</span>
-</div>
+</div> 
 
 <div class="card shadow-sm">
     <div class="card-body">
