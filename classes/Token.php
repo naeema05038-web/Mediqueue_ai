@@ -1,5 +1,4 @@
 <?php
-// classes/Token.php
 
 class Token {
     private $pdo;
