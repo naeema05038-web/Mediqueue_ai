@@ -61,7 +61,7 @@ async function updateQueueStatus() {
 }
 
 <?php if($token && $token['status'] === 'waiting'): ?>
-setInterval(updateQueueStatus, 5000); // প্রতি ৫ সেকেন্ডে আপডেট হবে
+setInterval(updateQueueStatus, 5000); 
 updateQueueStatus();
 <?php endif; ?>
 </script>
