@@ -18,7 +18,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $stmt->execute(['%' . $aiResult['service'] . '%']);
         $service = $stmt->fetch();
         
-        $serviceId = $service ? $service['id'] : 1; // না পেলে ডিফল্ট ১
+        $serviceId = $service ? $service['id'] : 1; 
 
         $patientStmt = db()->prepare("SELECT id FROM patients WHERE user_id = ?");
         $patientStmt->execute([$_SESSION['user_id']]);
@@ -29,7 +29,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $tokenNumber = $tokenClass->createToken($patient['id'], $serviceId, $symptoms, $aiResult['urgency']);
             
             $queue = new Queue(db());
-            $waitTime = $queue->calculateWaitTime($tokenNumber); // সিম্পল রাখার জন্য
+            $waitTime = $queue->calculateWaitTime($tokenNumber); য
             
             $message = "AI Agent analyzed your symptoms and booked Token #$tokenNumber!";
             $tokenData = ['number' => $tokenNumber, 'urgency' => $aiResult['urgency'], 'reason' => $aiResult['reason']];
