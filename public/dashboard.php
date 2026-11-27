@@ -5,19 +5,15 @@ include 'includes/header.php';
 
 $pdo = db();
 
-// ১. আজকের মোট পেশেন্ট
 $stmt = $pdo->query("SELECT COUNT(*) FROM tokens WHERE DATE(created_at) = CURDATE()");
 $totalPatients = $stmt->fetchColumn();
 
-// ২. আজকের মোট ওভাররাইড
 $stmt = $pdo->query("SELECT COUNT(*) FROM overrides WHERE DATE(created_at) = CURDATE()");
 $totalOverrides = $stmt->fetchColumn();
 
-// ৩. এভারেজ ওয়েট টাইম (সিম্পল হিসাব)
 $stmt = $pdo->query("SELECT AVG(TIMESTAMPDIFF(MINUTE, created_at, called_at)) FROM tokens WHERE status = 'called' AND DATE(created_at) = CURDATE()");
 $avgWait = round($stmt->fetchColumn() ?? 0);
 
-// ৪. Urgency ভিত্তিক ডাটা (চার্টের জন্য)
 $stmt = $pdo->query("SELECT urgency, COUNT(*) as count FROM tokens WHERE DATE(created_at) = CURDATE() GROUP BY urgency");
 $chartData = $stmt->fetchAll();
 
