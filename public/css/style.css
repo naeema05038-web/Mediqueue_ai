@@ -1,0 +1,9 @@
+body { background-color: #f4f6f9; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+.card { border-radius: 10px; border: none; }
+.navbar { box-shadow: 0 2px 4px rgba(0,0,0,.1); }
+.table th { background-color: #343a40; color: white; }
+.btn-primary { background-color: #0d6efd; }
+.urgency-5 { background-color: #dc3545 !important; color: white; }
+.urgency-4 { background-color: #fd7e14 !important; color: white; }
+.urgency-3 { background-color: #ffc107 !important; color: black; }
+.urgency-2, .urgency-1 { background-color: #198754 !important; color: white; }
