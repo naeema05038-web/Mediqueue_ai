@@ -10,5 +10,4 @@ document.addEventListener("DOMContentLoaded", function() {
                 btn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> AI Analyzing...';
             }
         });
-    }
-});
+    }});
