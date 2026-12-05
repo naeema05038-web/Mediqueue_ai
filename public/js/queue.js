@@ -49,5 +49,4 @@ function override(tokenId) {
     }).then(res => res.json()).then(data => {
         if(data.status === 'success') window.location.reload();
         else alert(data.message);
-    });
-}
+    });}
