@@ -12,7 +12,6 @@ document.addEventListener("DOMContentLoaded", function() {
                     valid = false;
                     input.classList.add("is-invalid");
                     
-                    // এরর মেসেজ দেখানো
                     let errorMsg = input.nextElementSibling;
                     if (!errorMsg || !errorMsg.classList.contains('invalid-feedback')) {
                         errorMsg = document.createElement('div');
@@ -27,6 +26,7 @@ document.addEventListener("DOMContentLoaded", function() {
 
             if (!valid) {
                 e.preventDefault(); 
+            }
         });
     });
 });
