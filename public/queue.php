@@ -1,23 +1,57 @@
-<div class="d-flex justify-content-between align-items-center mb-3">
+<?php
+require_once 'includes/init.php';
+require_role('staff'); // অ্যাডমিনও ঢুকতে পারবে
+
+$pdo = db();
+$search = $_GET['search'] ?? '';
+
+// ডাটা ফেচ
+$query = "SELECT t.*, u.name as patient_name, s.name as service_name 
+          FROM tokens t 
+          JOIN patients p ON t.patient_id = p.id 
+          JOIN users u ON p.user_id = u.id 
+          JOIN services s ON t.service_id = s.id 
+          WHERE t.status = 'waiting'";
+
+$params = [];
+if (!empty($search)) {
+    $query .= " AND (u.name LIKE ? OR t.token_number LIKE ?)";
+    $params[] = "%$search%";
+    $params[] = "%$search%";
+}
+$query .= " ORDER BY t.urgency DESC, t.created_at ASC";
+$stmt = $pdo->prepare($query);
+$stmt->execute($params);
+$queue = $stmt->fetchAll();
+
+include 'includes/header.php';
+?>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
     <h2 class="fw-bold m-0">Queue</h2>
-    <button class="btn btn-success">Call next</button>
+    <!-- এখানে Call Next বাটনটি টেবিলের ওপরের দিকে রাখা হলো -->
+    <button class="btn btn-success" onclick="callNextFirst()">Call Next</button>
 </div>
 <p class="text-muted small">Highest urgency first, then arrival time. Live: refreshes every few seconds.</p>
 
-<!-- ফিল্টার বার -->
-<div class="row mb-3">
-    <div class="col-md-6"><input type="text" class="form-control" placeholder="Search name or token"></div>
-    <div class="col-md-3"><select class="form-select"><option>All statuses</option></select></div>
-    <div class="col-md-3 d-flex">
-        <select class="form-select me-2"><option>All services</option></select>
-        <button class="btn btn-primary">Search</button>
+<form method="GET" class="row g-2 mb-4">
+    <div class="col-md-4">
+        <input type="text" name="search" class="form-control" placeholder="Search name or token" value="<?= e($search) ?>">
     </div>
-</div>
+    <div class="col-md-3">
+        <select class="form-select"><option>All statuses</option></select>
+    </div>
+    <div class="col-md-3">
+        <select class="form-select"><option>All services</option></select>
+    </div>
+    <div class="col-md-2">
+        <button type="submit" class="btn btn-primary w-100">Search</button>
+    </div>
+</form>
 
-<!-- টেবিল -->
-<div class="card p-0">
-    <table class="table table-hover mb-0">
-        <thead>
+<div class="card p-0 shadow-sm border-0">
+    <table class="table table-hover align-middle mb-0">
+        <thead class="bg-light">
             <tr>
                 <th class="ps-4">Token</th>
                 <th>Patient</th>
@@ -30,66 +64,74 @@
             </tr>
         </thead>
         <tbody>
-            <!-- এখানে আপনার PHP foreach($queue) লুপটি বসবে -->
-            <tr>
-                <td class="ps-4 fw-bold">14</td>
-                <td>Rahim A.</td>
-                <td class="text-muted">Chest pain, dizzy</td>
-                <td>Urgent Care</td>
-                <td><span class="badge bg-danger rounded-pill">5</span></td>
-                <td>Next</td>
-                <td>Waiting</td>
-                <td class="text-end pe-4">
-                    <button class="btn btn-sm btn-outline-dark">Override</button>
-                </td>
-            </tr>
-        </tbody>
-    </table>
-</div><div class="d-flex justify-content-between align-items-center mb-3">
-    <h2 class="fw-bold m-0">Queue</h2>
-    <button class="btn btn-success">Call next</button>
-</div>
-<p class="text-muted small">Highest urgency first, then arrival time. Live: refreshes every few seconds.</p>
-
-<!-- ফিল্টার বার -->
-<div class="row mb-3">
-    <div class="col-md-6"><input type="text" class="form-control" placeholder="Search name or token"></div>
-    <div class="col-md-3"><select class="form-select"><option>All statuses</option></select></div>
-    <div class="col-md-3 d-flex">
-        <select class="form-select me-2"><option>All services</option></select>
-        <button class="btn btn-primary">Search</button>
-    </div>
-</div>
-
-<!-- টেবিল -->
-<div class="card p-0">
-    <table class="table table-hover mb-0">
-        <thead>
-            <tr>
-                <th class="ps-4">Token</th>
-                <th>Patient</th>
-                <th>Symptoms</th>
-                <th>Service</th>
-                <th>Urgency</th>
-                <th>Wait</th>
-                <th>Status</th>
-                <th class="text-end pe-4">Actions</th>
-            </tr>
-        </thead>
-        <tbody>
-            <!-- এখানে আপনার PHP foreach($queue) লুপটি বসবে -->
-            <tr>
-                <td class="ps-4 fw-bold">14</td>
-                <td>Rahim A.</td>
-                <td class="text-muted">Chest pain, dizzy</td>
-                <td>Urgent Care</td>
-                <td><span class="badge bg-danger rounded-pill">5</span></td>
-                <td>Next</td>
-                <td>Waiting</td>
-                <td class="text-end pe-4">
-                    <button class="btn btn-sm btn-outline-dark">Override</button>
-                </td>
-            </tr>
+            <?php if(empty($queue)): ?>
+                <tr><td colspan="8" class="text-center py-4 text-muted">No patients in queue.</td></tr>
+            <?php endif; ?>
+            
+            <?php foreach ($queue as $row): ?>
+                <?php 
+                    $urg = $row['urgency'];
+                    $badge = 'bg-success';
+                    if($urg == 5) $badge = 'bg-danger';
+                    elseif($urg == 4) $badge = 'bg-warning text-dark';
+                    elseif($urg == 3) $badge = 'bg-warning text-dark';
+                    elseif($urg == 2) $badge = 'bg-primary';
+                ?>
+                <tr>
+                    <td class="ps-4 fw-bold"><?= e($row['token_number']) ?></td>
+                    <td><?= e($row['patient_name']) ?></td>
+                    <td class="text-muted small"><?= e($row['symptoms']) ?></td>
+                    <td><?= e($row['service_name']) ?></td>
+                    <td><span class="badge <?= $badge ?> rounded-pill px-3"><?= $urg ?></span></td>
+                    <td>Next</td>
+                    <td>Waiting</td>
+                    <td class="text-end pe-4">
+                        <button class="btn btn-sm btn-outline-dark" onclick="override(<?= $row['id'] ?>)">Override</button>
+                        <button class="btn btn-sm btn-primary" onclick="callNext(<?= $row['id'] ?>)">Call</button>
+                    </td>
+                </tr>
+            <?php endforeach; ?>
         </tbody>
     </table>
 </div>
+
+<script>
+// প্রথম পেশেন্টকে কল করার ফাংশন (Call Next বাটনের জন্য)
+function callNextFirst() {
+    let firstRow = document.querySelector('tbody tr');
+    if(firstRow) {
+        let btn = firstRow.querySelector('button.btn-primary');
+        if(btn) btn.click();
+    } else {
+        alert("No patients in queue.");
+    }
+}
+
+async function callNext(tokenId) {
+    if(!confirm("Call this patient to the room?")) return;
+    let res = await fetch('../api/queue.php?action=call_next', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+        body: `token_id=${tokenId}`
+    });
+    let data = await res.json();
+    if(data.status === 'success') window.location.reload();
+}
+
+function override(tokenId) {
+    let newUrg = prompt("Enter new Urgency (1-5):");
+    if(!newUrg) return;
+    let reason = prompt("Enter reason for override:");
+    if(!reason) return;
+
+    fetch('../api/queue.php?action=override', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+        body: `token_id=${tokenId}&new_urgency=${newUrg}&reason=${reason}`
+    }).then(res => res.json()).then(data => {
+        if(data.status === 'success') window.location.reload();
+    });
+}
+</script>
+
+<?php include 'includes/footer.php'; ?>

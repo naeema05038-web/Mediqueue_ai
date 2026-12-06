@@ -13,7 +13,6 @@
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body class="bg-light">
-<!-- নেভিগেশন বার: bg-dark এবং navbar-dark ব্যবহার করা হয়েছে যাতে সাদা লেখা ফুটে ওঠে -->
 <nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4 shadow-sm">
   <div class="container">
     <a class="navbar-brand fw-bold" href="index.php"><i class="bi bi-hospital me-2"></i>MediQueue AI</a>
@@ -36,10 +35,11 @@
             <?php elseif($_SESSION['role'] === 'admin'): ?>
                 <li class="nav-item"><a class="nav-link" href="queue.php">Queue</a></li>
                 <li class="nav-item"><a class="nav-link" href="services.php">Services</a></li>
+                <!-- এখানে Users লিংকটি যোগ করা হলো -->
+                <li class="nav-item"><a class="nav-link" href="users.php">Users</a></li>
                 <li class="nav-item"><a class="nav-link" href="dashboard.php">Dashboard</a></li>
             <?php endif; ?>
             
-            <!-- ইউজারের নাম এবং রোল দেখাবে -->
             <li class="nav-item"><a class="nav-link" href="profile.php"><?= htmlspecialchars($_SESSION['name']) ?> (<?= htmlspecialchars($_SESSION['role']) ?>)</a></li>
             <li class="nav-item"><a class="nav-link text-danger fw-bold" href="logout.php">Log out</a></li>
             

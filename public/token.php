@@ -52,9 +52,19 @@ include 'includes/header.php';
                     <span class="text-muted">Estimated wait</span>
                     <span class="fw-bold fs-5" id="est-wait">Calculating...</span>
                 </div>
-                <div class="d-flex justify-content-between py-2 mt-2">
+                <div class="d-flex justify-content-between border-bottom py-2 mt-2">
                     <span class="text-muted">Service</span>
                     <span class="fw-bold text-end"><?= e($token['service_name']) ?><br><small class="text-muted"><?= e($token['room']) ?></small></span>
+                </div>
+                
+                <div class="d-flex justify-content-between border-bottom py-2 mt-2">
+                    <span class="text-muted">Urgency Level</span>
+                    <span class="fw-bold text-danger fs-5"><?= e($token['urgency']) ?>/5</span>
+                </div>
+
+                <div class="d-flex justify-content-between py-2 mt-2">
+                    <span class="text-muted">Your Symptoms</span>
+                    <span class="text-end small text-muted" style="max-width: 60%;"><?= e($token['symptoms']) ?></span>
                 </div>
                 
                 <?php if ($token['status'] === 'waiting'): ?>
@@ -65,7 +75,7 @@ include 'includes/header.php';
                 <?php endif; ?>
 
                 <div class="mt-auto">
-                    <button onclick="cancelToken()" class="btn btn-outline-danger">Cancel my token</button>
+                    <button onclick="cancelToken(this)" class="btn btn-outline-danger">Cancel my token</button>
                 </div>
             </div>
         </div>
@@ -82,6 +92,7 @@ include 'includes/header.php';
     async function updateQueueStatus() {
         try {
             let res = await fetch('../api/queue.php?action=my_status');
+            if (!res.ok) throw new Error("Server error");
             let data = await res.json();
             
             if(data.status === 'success') {
@@ -94,7 +105,9 @@ include 'includes/header.php';
                 }
             }
         } catch (e) {
-            console.log("Waiting for server...");
+            console.error("Fetch Error:", e);
+            // এরর খুঁজে বের করার জন্য আপাতত স্ক্রিনে দেখানো হচ্ছে
+            document.getElementById('est-wait').innerText = "API Error";
         }
     }
 
@@ -102,17 +115,33 @@ include 'includes/header.php';
     updateQueueStatus();
 <?php endif; ?>
 
-function cancelToken() {
+function cancelToken(btn) {
     if(!confirm("Are you sure you want to cancel your token?")) return;
     
+    let originalText = btn.innerText;
+    btn.innerText = "Cancelling...";
+    btn.disabled = true;
+
     fetch('../api/queue.php?action=cancel_token', { method: 'POST' })
-    .then(res => res.json())
+    .then(res => {
+        if (!res.ok) throw new Error("Server error");
+        return res.json();
+    })
     .then(data => {
         if(data.status === 'success') {
-            window.location.reload(); 
+            alert("Your token has been successfully cancelled.");
+            window.location.href = 'join.php'; 
         } else {
             alert(data.message);
+            btn.innerText = originalText;
+            btn.disabled = false;
         }
+    })
+    .catch(err => {
+        console.error(err);
+        alert("API connection failed. Open F12 Console.");
+        btn.innerText = originalText;
+        btn.disabled = false;
     });
 }
 </script>

@@ -1,6 +1,9 @@
 <?php
-require_once '../includes/init.php';
-require_once '../classes/Queue.php';
+ini_set('display_errors', 1);
+error_reporting(E_ALL);
+
+require_once __DIR__ . '/../public/includes/init.php';
+require_once __DIR__ . '/../classes/Queue.php';
 
 header('Content-Type: application/json');
 $action = $_GET['action'] ?? '';
@@ -31,10 +34,8 @@ if ($action === 'my_status' && isset($_SESSION['user_id'])) {
 
 if ($action === 'call_next' && $_SESSION['role'] === 'staff') {
     $tokenId = (int)$_POST['token_id'];
-    
     $stmt = $pdo->prepare("UPDATE tokens SET status = 'called', called_at = NOW() WHERE id = ?");
     $stmt->execute([$tokenId]);
-    
     $stmtUser = $pdo->prepare("SELECT p.user_id FROM tokens t JOIN patients p ON t.patient_id = p.id WHERE t.id = ?");
     $stmtUser->execute([$tokenId]);
     $userId = $stmtUser->fetchColumn();
@@ -43,7 +44,6 @@ if ($action === 'call_next' && $_SESSION['role'] === 'staff') {
         $stmtNotif = $pdo->prepare("INSERT INTO notifications (user_id, token_id, message) VALUES (?, ?, 'Your turn! Please go to the room.')");
         $stmtNotif->execute([$userId, $tokenId]);
     }
-
     echo json_encode(['status' => 'success']);
     exit;
 }
@@ -52,17 +52,13 @@ if ($action === 'override' && $_SESSION['role'] === 'staff') {
     $tokenId = (int)$_POST['token_id'];
     $newUrg = (int)$_POST['new_urgency'];
     $reason = $_POST['reason'];
-    
     $stmt = $pdo->prepare("SELECT urgency FROM tokens WHERE id = ?");
     $stmt->execute([$tokenId]);
     $oldUrg = $stmt->fetchColumn();
-
     $stmt = $pdo->prepare("UPDATE tokens SET urgency = ? WHERE id = ?");
     $stmt->execute([$newUrg, $tokenId]);
-
     $stmtLog = $pdo->prepare("INSERT INTO overrides (token_id, staff_id, old_value, new_value, reason) VALUES (?, ?, ?, ?, ?)");
     $stmtLog->execute([$tokenId, $_SESSION['user_id'], $oldUrg, $newUrg, $reason]);
-
     echo json_encode(['status' => 'success']);
     exit;
 }

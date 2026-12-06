@@ -8,10 +8,9 @@ class Queue {
         $this->pdo = $pdo;
     }
 
-    
     public function getOrderedQueue() {
         $stmt = $this->pdo->query("
-            SELECT t.*, p.user_id, u.name as patient_name, u.phone, 
+            SELECT t.*, p.user_id, u.name as patient_name, p.phone, 
                    s.name as service_name, s.room, s.avg_minutes 
             FROM tokens t
             JOIN patients p ON t.patient_id = p.id
@@ -38,10 +37,10 @@ class Queue {
 
         foreach ($fullQueue as $token) {
             if ($token['id'] == $myToken['id']) {
-                break; 
+                break;
             }
             $ahead++;
-            $waitTime += $token['avg_minutes']; 
+            $waitTime += $token['avg_minutes'];
         }
 
         return [
