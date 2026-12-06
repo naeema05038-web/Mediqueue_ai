@@ -4,10 +4,11 @@ require_login();
 
 $pdo = db();
 $message = '';
+$msgType = 'info';
 
 if (isset($_POST['update_info'])) {
     $name = trim($_POST['name']);
-    $phone = trim($_POST['phone']);
+    $phone = trim($_POST['phone'] ?? '');
     
     $stmt = $pdo->prepare("UPDATE users SET name = ? WHERE id = ?");
     $stmt->execute([$name, $_SESSION['user_id']]);
@@ -18,6 +19,7 @@ if (isset($_POST['update_info'])) {
     }
     $_SESSION['name'] = $name;
     $message = "Profile updated successfully!";
+    $msgType = 'success';
 }
 
 if (isset($_POST['change_password'])) {
@@ -34,11 +36,14 @@ if (isset($_POST['change_password'])) {
             $stmt = $pdo->prepare("UPDATE users SET password_hash = ? WHERE id = ?");
             $stmt->execute([$newHash, $_SESSION['user_id']]);
             $message = "Password changed successfully!";
+            $msgType = 'success';
         } else {
             $message = "New password must be at least 6 characters.";
+            $msgType = 'danger';
         }
     } else {
         $message = "Current password is incorrect.";
+        $msgType = 'danger';
     }
 }
 
@@ -52,7 +57,7 @@ include 'includes/header.php';
 <div class="row mt-4">
     <div class="col-md-6 offset-md-3">
         <?php if($message): ?>
-            <div class="alert alert-info"><?= e($message) ?></div>
+            <div class="alert alert-<?= $msgType ?>"><?= e($message) ?></div>
         <?php endif; ?>
 
         <div class="card shadow-sm mb-4">
@@ -87,7 +92,7 @@ include 'includes/header.php';
                         <input type="password" name="current_password" class="form-control" required>
                     </div>
                     <div class="mb-3">
-                        <label>New Password</label>
+                        <label>New Password (min 6 chars)</label>
                         <input type="password" name="new_password" class="form-control" required>
                     </div>
                     <button type="submit" name="change_password" class="btn btn-danger">Change Password</button>
