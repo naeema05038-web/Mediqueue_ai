@@ -1,20 +1,23 @@
 <?php
-class Notification {
-    private $pdo;
+require_once '../includes/init.php';
+header('Content-Type: application/json');
 
-    public function __construct($pdo) {
-        $this->pdo = $pdo;
-    }
+if (!isset($_SESSION['user_id'])) {
+    echo json_encode(['status' => 'error']);
+    exit;
+}
 
-    public function send($userId, $tokenId, $message) {
-        $stmt = $this->pdo->prepare("INSERT INTO notifications (user_id, token_id, message) VALUES (?, ?, ?)");
-        return $stmt->execute([$userId, $tokenId, $message]);
-    }
+$pdo = db();
+$stmt = $pdo->prepare("SELECT message FROM notifications WHERE user_id = ? AND is_read = 0 ORDER BY id DESC LIMIT 1");
+$stmt->execute([$_SESSION['user_id']]);
+$notif = $stmt->fetch();
 
-    public function getUnread($userId) {
-        $stmt = $this->pdo->prepare("SELECT * FROM notifications WHERE user_id = ? AND is_read = 0 ORDER BY created_at DESC");
-        $stmt->execute([$userId]);
-        return $stmt->fetchAll();
-    }
+if ($notif) {
+    $update = $pdo->prepare("UPDATE notifications SET is_read = 1 WHERE user_id = ?");
+    $update->execute([$_SESSION['user_id']]);
+
+    echo json_encode(['status' => 'success', 'has_unread' => true, 'message' => $notif['message']]);
+} else {
+    echo json_encode(['status' => 'success', 'has_unread' => false]);
 }
 ?>
