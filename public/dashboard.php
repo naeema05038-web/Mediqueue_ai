@@ -1,29 +1,63 @@
 <?php
 require_once 'includes/init.php';
 require_role('admin');
-include 'includes/header.php';
 
 $pdo = db();
+$totalPatients = $pdo->query("SELECT COUNT(*) FROM tokens WHERE DATE(created_at) = CURDATE()")->fetchColumn();
+$totalOverrides = $pdo->query("SELECT COUNT(*) FROM overrides WHERE DATE(created_at) = CURDATE()")->fetchColumn();
+$avgWait = round($pdo->query("SELECT AVG(TIMESTAMPDIFF(MINUTE, created_at, called_at)) FROM tokens WHERE status = 'called' AND DATE(created_at) = CURDATE()")->fetchColumn() ?? 0);
 
-$stmt = $pdo->query("SELECT COUNT(*) FROM tokens WHERE DATE(created_at) = CURDATE()");
-$totalPatients = $stmt->fetchColumn();
-
-$stmt = $pdo->query("SELECT COUNT(*) FROM overrides WHERE DATE(created_at) = CURDATE()");
-$totalOverrides = $stmt->fetchColumn();
-
-$stmt = $pdo->query("SELECT AVG(TIMESTAMPDIFF(MINUTE, created_at, called_at)) FROM tokens WHERE status = 'called' AND DATE(created_at) = CURDATE()");
-$avgWait = round($stmt->fetchColumn() ?? 0);
-
-$stmt = $pdo->query("SELECT urgency, COUNT(*) as count FROM tokens WHERE DATE(created_at) = CURDATE() GROUP BY urgency");
-$chartData = $stmt->fetchAll();
-
-$labels = [];
+$chartData = $pdo->query("SELECT urgency, COUNT(*) as count FROM tokens WHERE DATE(created_at) = CURDATE() GROUP BY urgency")->fetchAll();
+$labels = []; 
 $data = [];
-foreach($chartData as $row) {
-    $labels[] = "Urgency " . $row['urgency'];
-    $data[] = $row['count'];
+foreach($chartData as $row) { 
+    $labels[] = "Urgency " . $row['urgency']; 
+    $data[] = $row['count']; 
 }
+
+include 'includes/header.php';
 ?>
+
+<h2 class="mb-4">Dashboard</h2>
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card p-3">
+            <h5 class="text-muted">Patients today</h5>
+            <h1 class="display-4 fw-bold"><?= $totalPatients ?></h1>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card p-3">
+            <h5 class="text-muted">Average wait</h5>
+            <h1 class="display-4 fw-bold"><?= $avgWait ?> min</h1>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card p-3">
+            <h5 class="text-muted">Total overrides</h5>
+            <h1 class="display-4 fw-bold"><?= $totalOverrides ?></h1>
+        </div>
+    </div>
+</div>
+
+<div class="card p-4 mb-4">
+    <h5 class="fw-bold">Visits by urgency</h5>
+    <canvas id="urgencyChart"></canvas>
+</div>
+
+<div class="d-flex gap-2">
+    <a href="export_queue.php" class="btn btn-outline-dark">Export queue CSV</a>
+    <a href="export_audit.php" class="btn btn-outline-dark">Export audit log CSV</a>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    window.chartLabels = <?php echo json_encode($labels); ?>;
+    window.chartData = <?php echo json_encode($data); ?>;
+</script>
+<script src="js/dashboard.js"></script>
+
+<?php include 'includes/footer.php'; ?>
 
 <h2 class="mb-4">Admin Dashboard</h2>
 

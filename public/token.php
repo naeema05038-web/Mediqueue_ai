@@ -17,41 +17,69 @@ $token = $stmt->fetch();
 include 'includes/header.php';
 ?>
 
-<div class="row justify-content-center mt-5">
-    <div class="col-md-6 text-center">
-        <div class="card shadow-sm border-primary">
-            <div class="card-body p-5">
-                
-                <?php if ($token): ?>
-                    <h4 class="text-muted mb-3">Your Token Number</h4>
-                    <h1 class="display-1 fw-bold text-primary mb-4">#<?= $token['token_number'] ?></h1>
-                    <h4 class="mb-4 text-secondary"><?= e($token['service_name']) ?> - <?= e($token['room']) ?></h4>
-                    
-                    <?php if ($token['status'] === 'called'): ?>
-                        <div class="alert alert-warning fw-bold fs-4 pulse-animation" role="alert">
-                            🚨 It's your turn! Please proceed to <?= e($token['room']) ?>.
-                        </div>
-                    <?php else: ?>
-                        <div class="alert alert-info" id="status-box">
-                            <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
-                            Checking live queue status...
-                        </div>
-                        <p class="text-muted">Urgency Level: <strong><?= $token['urgency'] ?>/5</strong></p>
-                    <?php endif; ?>
+<?php if ($token): ?>
+    <?php if ($token['status'] === 'called'): ?>
+        <div class="alert alert-warning text-center mb-4">
+            <h4 class="fw-bold"><i class="bi bi-bell-fill me-2"></i>It's your turn!</h4>
+            <p class="mb-0 fs-5">Please proceed to <strong><?= e($token['room']) ?></strong>.</p>
+        </div>
+    <?php else: ?>
+        <div class="alert alert-success fw-bold mb-4" id="top-alert">
+            Almost there: <span id="patients-ahead">Loading...</span> patients ahead of you.
+        </div>
+    <?php endif; ?>
 
-                <?php else: ?>
-                    <h4 class="text-success mb-3">You have no active tokens.</h4>
-                    <a href="join.php" class="btn btn-primary mt-2">Get a New Token</a>
+    <div class="row">
+        <div class="col-md-5 mb-3">
+            <div class="card text-center p-5 h-100 shadow-sm">
+                <p class="text-muted fw-bold text-uppercase mb-2">Your Token</p>
+                <h1 class="display-1 fw-bold text-dark mb-3"><?= e($token['token_number']) ?></h1>
+                <div>
+                    <span class="badge <?= $token['status'] === 'called' ? 'bg-danger' : 'bg-warning text-dark' ?> px-3 py-2 fs-6 rounded-pill">
+                        <?= ucfirst($token['status']) ?>
+                    </span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-7 mb-3">
+            <div class="card p-4 h-100 shadow-sm">
+                <div class="d-flex justify-content-between border-bottom py-2">
+                    <span class="text-muted">Position in queue</span>
+                    <span class="fw-bold fs-4" id="pos-queue">-</span>
+                </div>
+                <div class="d-flex justify-content-between border-bottom py-2 mt-2">
+                    <span class="text-muted">Estimated wait</span>
+                    <span class="fw-bold fs-5" id="est-wait">Calculating...</span>
+                </div>
+                <div class="d-flex justify-content-between py-2 mt-2">
+                    <span class="text-muted">Service</span>
+                    <span class="fw-bold text-end"><?= e($token['service_name']) ?><br><small class="text-muted"><?= e($token['room']) ?></small></span>
+                </div>
+                
+                <?php if ($token['status'] === 'waiting'): ?>
+                    <p class="text-muted small mt-3 mb-4">
+                        <span class="spinner-grow spinner-grow-sm text-success me-1"></span> 
+                        Live: updating automatically
+                    </p>
                 <?php endif; ?>
 
+                <div class="mt-auto">
+                    <button onclick="cancelToken()" class="btn btn-outline-danger">Cancel my token</button>
+                </div>
             </div>
         </div>
     </div>
-</div>
+<?php else: ?>
+    <div class="text-center mt-5">
+        <h4 class="text-success mb-3">You have no active tokens.</h4>
+        <a href="join.php" class="btn btn-primary">Get a New Token</a>
+    </div>
+<?php endif; ?>
 
-<?php if($token && $token['status'] === 'waiting'): ?>
 <script>
-    async function checkQueueStatus() {
+<?php if($token && $token['status'] === 'waiting'): ?>
+    async function updateQueueStatus() {
         try {
             let res = await fetch('../api/queue.php?action=my_status');
             let data = await res.json();
@@ -60,8 +88,9 @@ include 'includes/header.php';
                 if(data.data.status === 'called') {
                     window.location.reload(); 
                 } else {
-                    let box = document.getElementById('status-box');
-                    box.innerHTML = `<strong>Patients ahead of you:</strong> ${data.data.ahead} <br> <strong>Estimated Wait:</strong> ~${data.data.wait_time} mins`;
+                    document.getElementById('patients-ahead').innerText = data.data.ahead;
+                    document.getElementById('pos-queue').innerText = data.data.ahead + 1;
+                    document.getElementById('est-wait').innerText = `about ${data.data.wait_time} min`;
                 }
             }
         } catch (e) {
@@ -69,9 +98,23 @@ include 'includes/header.php';
         }
     }
 
-    setInterval(checkQueueStatus, 5000); 
-    checkQueueStatus(); // পেজ লোড হওয়ার সাথে সাথেই একবার চেক করবে
-</script>
+    setInterval(updateQueueStatus, 5000); 
+    updateQueueStatus();
 <?php endif; ?>
+
+function cancelToken() {
+    if(!confirm("Are you sure you want to cancel your token?")) return;
+    
+    fetch('../api/queue.php?action=cancel_token', { method: 'POST' })
+    .then(res => res.json())
+    .then(data => {
+        if(data.status === 'success') {
+            window.location.reload(); 
+        } else {
+            alert(data.message);
+        }
+    });
+}
+</script>
 
 <?php include 'includes/footer.php'; ?>

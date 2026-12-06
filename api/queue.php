@@ -1,5 +1,5 @@
 <?php
-require_once '../includes/init.php'; 
+require_once '../includes/init.php';
 require_once '../classes/Queue.php';
 
 header('Content-Type: application/json');
@@ -7,7 +7,7 @@ $action = $_GET['action'] ?? '';
 $pdo = db();
 
 if ($action === 'my_status' && isset($_SESSION['user_id'])) {
-    $stmt = $pdo->prepare("SELECT id, token_number FROM tokens WHERE patient_id = (SELECT id FROM patients WHERE user_id = ?) AND status = 'waiting' LIMIT 1");
+    $stmt = $pdo->prepare("SELECT id FROM tokens WHERE patient_id = (SELECT id FROM patients WHERE user_id = ?) AND status = 'waiting' LIMIT 1");
     $stmt->execute([$_SESSION['user_id']]);
     $token = $stmt->fetch();
 
@@ -24,22 +24,33 @@ if ($action === 'my_status' && isset($_SESSION['user_id'])) {
         }
         echo json_encode(['status' => 'success', 'data' => ['ahead' => $ahead, 'wait_time' => $wait, 'status' => 'waiting']]);
     } else {
-        echo json_encode(['status' => 'success', 'data' => ['status' => 'called']]); // Called or done
+        echo json_encode(['status' => 'success', 'data' => ['status' => 'called']]); 
     }
     exit;
 }
 
 if ($action === 'call_next' && $_SESSION['role'] === 'staff') {
-    $tokenId = $_POST['token_id'];
+    $tokenId = (int)$_POST['token_id'];
+    
     $stmt = $pdo->prepare("UPDATE tokens SET status = 'called', called_at = NOW() WHERE id = ?");
     $stmt->execute([$tokenId]);
+    
+    $stmtUser = $pdo->prepare("SELECT p.user_id FROM tokens t JOIN patients p ON t.patient_id = p.id WHERE t.id = ?");
+    $stmtUser->execute([$tokenId]);
+    $userId = $stmtUser->fetchColumn();
+
+    if ($userId) {
+        $stmtNotif = $pdo->prepare("INSERT INTO notifications (user_id, token_id, message) VALUES (?, ?, 'Your turn! Please go to the room.')");
+        $stmtNotif->execute([$userId, $tokenId]);
+    }
+
     echo json_encode(['status' => 'success']);
     exit;
 }
 
 if ($action === 'override' && $_SESSION['role'] === 'staff') {
-    $tokenId = $_POST['token_id'];
-    $newUrg = $_POST['new_urgency'];
+    $tokenId = (int)$_POST['token_id'];
+    $newUrg = (int)$_POST['new_urgency'];
     $reason = $_POST['reason'];
     
     $stmt = $pdo->prepare("SELECT urgency FROM tokens WHERE id = ?");
@@ -53,6 +64,21 @@ if ($action === 'override' && $_SESSION['role'] === 'staff') {
     $stmtLog->execute([$tokenId, $_SESSION['user_id'], $oldUrg, $newUrg, $reason]);
 
     echo json_encode(['status' => 'success']);
+    exit;
+}
+
+if ($action === 'cancel_token' && isset($_SESSION['user_id'])) {
+    $stmt = $pdo->prepare("SELECT id FROM tokens WHERE patient_id = (SELECT id FROM patients WHERE user_id = ?) AND status = 'waiting' LIMIT 1");
+    $stmt->execute([$_SESSION['user_id']]);
+    $token = $stmt->fetch();
+
+    if ($token) {
+        $stmtUpdate = $pdo->prepare("UPDATE tokens SET status = 'cancelled' WHERE id = ?");
+        $stmtUpdate->execute([$token['id']]);
+        echo json_encode(['status' => 'success']);
+    } else {
+        echo json_encode(['status' => 'error', 'message' => 'No active token found.']);
+    }
     exit;
 }
 
