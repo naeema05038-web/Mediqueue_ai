@@ -2,7 +2,6 @@
 require_once 'includes/init.php';
 require_role('patient');
 
-// টেস্টিংয়ের জন্য এরর দেখানো
 ini_set('display_errors', 1);
 error_reporting(E_ALL);
 
@@ -18,17 +17,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if (!empty($symptoms)) {
         try {
-            // ১. AI দিয়ে Urgency স্কোর করা
             $scorer = new UrgencyScorer();
             $aiResult = $scorer->score($symptoms);
 
-            // ২. সার্ভিস আইডি বের করা
             $pdo = db();
             $stmt = $pdo->prepare("SELECT id FROM services WHERE name LIKE ?");
             $stmt->execute(['%' . $aiResult['service'] . '%']);
             $service = $stmt->fetch();
 
-            // Fallback: যদি সার্ভিস না পাওয়া যায়, তবে ডাটাবেসের প্রথম সার্ভিসটি নেবে
             if ($service) {
                 $serviceId = $service['id'];
             } else {
@@ -36,12 +32,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $serviceId = $fallbackService ? $fallbackService['id'] : null; 
             }
 
-            // ৩. পেশেন্ট আইডি বের করা
             $patientStmt = $pdo->prepare("SELECT id FROM patients WHERE user_id = ?");
             $patientStmt->execute([$_SESSION['user_id']]);
             $patient = $patientStmt->fetch();
 
-            // ৪. টোকেন তৈরি করা (যদি সার্ভিস এবং পেশেন্ট দুটোই পাওয়া যায়)
             if ($patient && $serviceId) {
                 $mcpServer = new MCP_Server($pdo);
                 
@@ -65,7 +59,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $message = "MCP Error: " . $toolResult['error'];
                 }
             } else {
-                $message = "Error: Missing Patient Profile or Services in database. Please check your database setup.";
+                $message = "Error: Missing Patient Profile or Services in database.";
             }
         } catch (Exception $e) {
             $message = "System Error: " . $e->getMessage();
@@ -107,6 +101,17 @@ include 'includes/header.php';
                     </div>
                     <button type="submit" id="submitBtn" class="btn btn-primary w-100 fw-bold py-2">Get Token</button>
                 </form>
+
+                <div class="text-center mt-5 mb-2">
+                    <hr>
+                    <p class="text-muted small mb-2">Quick Demo Links (For Presentation)</p>
+                    <div class="d-flex justify-content-center gap-2">
+                        <a href="serving.php" target="_blank" class="btn btn-outline-danger btn-sm">🔴 Public Now Serving</a>
+                        <a href="login.php" class="btn btn-outline-warning btn-sm text-dark">👨‍⚕️ Staff Panel</a>
+                        <a href="dashboard.php" class="btn btn-outline-success btn-sm">📊 Admin Dashboard</a>
+                    </div>
+                </div>
+
             </div>
         </div>
     </div>
