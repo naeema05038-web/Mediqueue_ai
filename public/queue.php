@@ -1,11 +1,10 @@
 <?php
 require_once 'includes/init.php';
-require_role('staff'); // অ্যাডমিনও ঢুকতে পারবে
+require_role('staff'); 
 
 $pdo = db();
 $search = $_GET['search'] ?? '';
 
-// ডাটা ফেচ
 $query = "SELECT t.*, u.name as patient_name, s.name as service_name 
           FROM tokens t 
           JOIN patients p ON t.patient_id = p.id 
@@ -29,7 +28,6 @@ include 'includes/header.php';
 
 <div class="d-flex justify-content-between align-items-center mb-4">
     <h2 class="fw-bold m-0">Queue</h2>
-    <!-- এখানে Call Next বাটনটি টেবিলের ওপরের দিকে রাখা হলো -->
     <button class="btn btn-success" onclick="callNextFirst()">Call Next</button>
 </div>
 <p class="text-muted small">Highest urgency first, then arrival time. Live: refreshes every few seconds.</p>
@@ -96,7 +94,6 @@ include 'includes/header.php';
 </div>
 
 <script>
-// প্রথম পেশেন্টকে কল করার ফাংশন (Call Next বাটনের জন্য)
 function callNextFirst() {
     let firstRow = document.querySelector('tbody tr');
     if(firstRow) {

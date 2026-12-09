@@ -63,7 +63,6 @@ async function generateQuestions() {
         
         let data = await res.json();
 
-        // 🚨 এখানে কনসোলে আউটপুট দেখার জন্য লগ দেওয়া হলো
         console.log("AI Response:", data);
 
         if (data.status === 'success') {
