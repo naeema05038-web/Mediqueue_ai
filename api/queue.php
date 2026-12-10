@@ -10,7 +10,6 @@ header('Content-Type: application/json');
 $action = $_GET['action'] ?? '';
 $pdo = db();
 
-// ১. পেশেন্টের স্ট্যাটাস
 if ($action === 'my_status' && isset($_SESSION['user_id'])) {
     $stmt = $pdo->prepare("SELECT id FROM tokens WHERE patient_id = (SELECT id FROM patients WHERE user_id = ?) AND status = 'waiting' LIMIT 1");
     $stmt->execute([$_SESSION['user_id']]);
@@ -36,7 +35,7 @@ if ($action === 'my_status' && isset($_SESSION['user_id'])) {
 
 // ২. Call Next
 if ($action === 'call_next' && $_SESSION['role'] === 'staff') {
-    $tokenId = (int)$_GET['token_id']; // 🚨 এখানে $_GET ব্যবহার করা হলো
+    $tokenId = (int)$_GET['token_id']; 
     $stmt = $pdo->prepare("UPDATE tokens SET status = 'called', called_at = NOW() WHERE id = ?");
     $stmt->execute([$tokenId]);
     
@@ -52,9 +51,8 @@ if ($action === 'call_next' && $_SESSION['role'] === 'staff') {
     exit;
 }
 
-// 🚨 ৩. Mark Done (এখানেও $_GET ব্যবহার করা হলো)
 if ($action === 'mark_done' && $_SESSION['role'] === 'staff') {
-    $tokenId = (int)$_GET['token_id']; // 🚨 এখানে $_GET ব্যবহার করা হলো
+    $tokenId = (int)$_GET['token_id']; 
     $stmt = $pdo->prepare("UPDATE tokens SET status = 'done', done_at = NOW() WHERE id = ?");
     $stmt->execute([$tokenId]);
     echo json_encode(['status' => 'success']);
@@ -97,6 +95,5 @@ if ($action === 'cancel_token' && isset($_SESSION['user_id'])) {
     exit;
 }
 
-// কোনো অ্যাকশন না মিললে
 echo json_encode(['status' => 'error', 'message' => 'Invalid action']);
 ?>

@@ -5,10 +5,8 @@ require_once '../ai/MCP_Server.php';
 
 $symptoms = $_POST['symptoms'] ?? '';
 $answers = $_POST['answers'] ?? [];
-$urgency = (int)($_POST['urgency'] ?? 2); // AI থেকে আসা Urgency
-$service = $_POST['service'] ?? 'General Medicine'; // AI থেকে আসা Service
-
-// সিম্পটম এবং উত্তর একসাথে করা
+$urgency = (int)($_POST['urgency'] ?? 2); 
+$service = $_POST['service'] ?? 'General Medicine'; 
 $fullText = $symptoms . " | Answers: " . implode(", ", $answers);
 
 $pdo = db();

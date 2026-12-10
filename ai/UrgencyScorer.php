@@ -11,7 +11,6 @@ class UrgencyScorer {
         $reason = "General symptoms";
 
         // Urgency 5 (Emergency)
-        // এখানে 'very bad' এবং 'not feeling well' যোগ করা হয়েছে
         if (strpos($text, 'chest pain') !== false || strpos($text, 'bleeding') !== false || strpos($text, 'fainting') !== false || strpos($text, 'breath') !== false || strpos($text, 'stroke') !== false || strpos($text, 'very bad') !== false || strpos($text, 'not feeling well') !== false) {
             $urgency = 5;
             $service = "Emergency";

@@ -46,18 +46,15 @@ include 'includes/header.php';
             <?php endif; ?>
 
             <form method="POST">
-                <!-- CSRF Token (সিকিউরিটির জন্য) -->
                 <input type="hidden" name="csrf_token" value="<?= $_SESSION['csrf_token'] ?>">
                 
                 <div class="mb-3">
                     <label class="form-label">Email address</label>
-                    <!-- এখানে value="" ফাঁকা রাখা হয়েছে -->
                     <input type="email" name="email" class="form-control" required placeholder="Enter your email" value="">
                 </div>
                 
                 <div class="mb-3">
                     <label class="form-label">Password</label>
-                    <!-- এখানে value="" ফাঁকা রাখা হয়েছে -->
                     <input type="password" name="password" class="form-control" required placeholder="Enter your password" value="">
                 </div>
                 

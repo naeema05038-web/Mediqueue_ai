@@ -5,7 +5,6 @@ require_role('staff');
 $pdo = db();
 $search = $_GET['search'] ?? '';
 
-// waiting এবং called দুটোই আনা হচ্ছে
 $query = "SELECT t.*, u.name as patient_name, s.name as service_name 
           FROM tokens t 
           JOIN patients p ON t.patient_id = p.id 
@@ -128,7 +127,6 @@ async function callNext(tokenId) {
     }
 }
 
-// 🚨 নতুন আপডেট: token_id সরাসরি URL-এ পাঠানো হচ্ছে
 async function markDone(tokenId) {
     if(!confirm("Is the consultation finished for this patient?")) return;
     

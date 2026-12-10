@@ -51,7 +51,6 @@ if ($httpCode !== 200) {
 
 $text = $googleData['candidates'][0]['content']['parts'][0]['text'] ?? '';
     
-// 🚨 Smart JSON Extractor: টেক্সটের ভেতর থেকে শুধু { } অংশটুকু আলাদা করবে
 $start = strpos($text, '{');
 $end = strrpos($text, '}');
 
@@ -71,7 +70,6 @@ if ($start !== false && $end !== false) {
     }
 }
 
-// যদি এখনো ফেইল করে, তবে কী রেসপন্স এসেছে তা দেখাবে
 echo json_encode([
     'status' => 'error', 
     'message' => 'Could not parse AI response. Raw text: ' . $text

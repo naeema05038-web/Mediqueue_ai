@@ -63,14 +63,12 @@ async function generateQuestions() {
         
         let data = await res.json();
 
-        // ডিবাগিংয়ের জন্য কনসোল লগ
         console.log("AI Response:", data);
 
         if (data.status === 'success') {
             document.getElementById('step1').classList.add('d-none');
             document.getElementById('step2').classList.remove('d-none');
             
-            // হিডেন ফিল্ডে AI-এর ডাটা সেট করা
             document.getElementById('originalSymptoms').value = symptoms;
             document.getElementById('aiUrgency').value = data.urgency;
             document.getElementById('aiService').value = data.service;

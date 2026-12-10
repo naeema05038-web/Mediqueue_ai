@@ -2,11 +2,10 @@
 
 body {
     font-family: 'Inter', sans-serif;
-    background-color: #f3f7f9; /* হালকা ব্যাকগ্রাউন্ড */
+    background-color: #f3f7f9; 
     color: #334155;
 }
 
-/* নেভিগেশন বার (ডার্ক নেভি) */
 .navbar {
     background-color: #1e293b !important;
     padding: 1rem 0;
@@ -26,7 +25,6 @@ body {
     color: #ffffff !important;
 }
 
-/* কার্ড (সাদা, শ্যাডো সহ) */
 .card {
     border-radius: 10px;
     border: 1px solid #e2e8f0;
@@ -34,7 +32,6 @@ body {
     background-color: #ffffff;
 }
 
-/* প্রাইমারি বাটন (টিল কালার) */
 .btn-primary {
     background-color: #0f766e !important;
     border-color: #0f766e !important;
@@ -46,7 +43,6 @@ body {
     background-color: #115e59 !important;
 }
 
-/* টেবিল ডিজাইন */
 .table { background: white; border-radius: 8px; overflow: hidden; }
 .table thead th {
     background-color: #ffffff;
@@ -60,7 +56,6 @@ body {
     vertical-align: middle;
 }
 
-/* ইনপুট ফিল্ড */
 .form-control {
     border-radius: 6px;
     border: 1px solid #cbd5e1;

@@ -1,12 +1,11 @@
 <?php
 require_once 'includes/init.php';
-require_role('staff'); // স্টাফ ও অ্যাডমিন দেখতে পারবে
+require_role('staff'); 
 include 'includes/header.php';
 
 $pdo = db();
 $search = $_GET['search'] ?? '';
 
-// সার্চ এবং ফেচ
 if ($search) {
     $stmt = $pdo->prepare("SELECT p.id, u.name, u.email, p.phone FROM patients p JOIN users u ON p.user_id = u.id WHERE u.name LIKE ? OR u.email LIKE ?");
     $stmt->execute(["%$search%", "%$search%"]);
