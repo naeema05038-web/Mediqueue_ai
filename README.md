@@ -103,10 +103,6 @@ Open your browser and navigate to: http://localhost/Mediqueue_ai/public/login.ph
 *   Patients create their own accounts by clicking **Sign Up** on the login page.
 *   They can choose their own email and password, which is securely hashed (`password_hash`) before being stored in the database.
   
-## 🧑‍💻 Development Note: Feature Built Without AI
-In accordance with the project guidelines, I want to highlight that the **Queue Ordering Logic** (`classes/Queue.php`) was developed entirely by me without AI assistance. 
-
-I wrote the SQL query logic (`ORDER BY urgency DESC, created_at ASC`) to ensure that patients with the highest medical urgency are always prioritized at the top of the queue. If two patients have the same urgency, the system falls back to their arrival time (first-come, first-served). I am prepared to modify this logic live during the evaluation.
 
 ### 📁 Project Folder Structure
 
