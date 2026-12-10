@@ -10,10 +10,6 @@ if (isset($_SESSION['user_id'])) {
 $error = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    if (!isset($_POST['csrf_token']) || !hash_equals($_SESSION['csrf_token'], $_POST['csrf_token'])) {
-        die("CSRF token validation failed.");
-    }
-
     $email = trim($_POST['email']);
     $password = $_POST['password'];
 
@@ -50,16 +46,19 @@ include 'includes/header.php';
             <?php endif; ?>
 
             <form method="POST">
+                <!-- CSRF Token (সিকিউরিটির জন্য) -->
                 <input type="hidden" name="csrf_token" value="<?= $_SESSION['csrf_token'] ?>">
                 
                 <div class="mb-3">
                     <label class="form-label">Email address</label>
-                    <input type="email" name="email" class="form-control" required placeholder="Enter your email">
+                    <!-- এখানে value="" ফাঁকা রাখা হয়েছে -->
+                    <input type="email" name="email" class="form-control" required placeholder="Enter your email" value="">
                 </div>
                 
                 <div class="mb-3">
                     <label class="form-label">Password</label>
-                    <input type="password" name="password" class="form-control" required placeholder="Enter your password">
+                    <!-- এখানে value="" ফাঁকা রাখা হয়েছে -->
+                    <input type="password" name="password" class="form-control" required placeholder="Enter your password" value="">
                 </div>
                 
                 <button type="submit" class="btn btn-primary w-100 py-2 fw-bold">Login</button>

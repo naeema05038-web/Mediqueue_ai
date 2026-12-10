@@ -106,8 +106,7 @@ include 'includes/header.php';
             }
         } catch (e) {
             console.error("Fetch Error:", e);
-            // এরর খুঁজে বের করার জন্য আপাতত স্ক্রিনে দেখানো হচ্ছে
-            document.getElementById('est-wait').innerText = "API Error";
+            document.getElementById('est-wait').innerText = "Error loading";
         }
     }
 
@@ -139,7 +138,7 @@ function cancelToken(btn) {
     })
     .catch(err => {
         console.error(err);
-        alert("API connection failed. Open F12 Console.");
+        alert("Connection failed. Please try again.");
         btn.innerText = originalText;
         btn.disabled = false;
     });

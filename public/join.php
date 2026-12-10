@@ -8,7 +8,7 @@ include 'includes/header.php';
     <div class="col-md-8">
         <div class="card shadow-sm border-primary">
             <div class="card-body p-4">
-                <h3 class="text-center mb-4 text-primary">🩺 Smart Triage Assistant</h3>
+                <h3 class="text-center mb-4 text-primary">👩‍⚕️ Virtual Nurse Intake</h3>
                 
                 <div id="step1">
                     <h5 class="fw-bold mb-3">Step 1: Describe your symptoms</h5>
@@ -63,6 +63,7 @@ async function generateQuestions() {
         
         let data = await res.json();
 
+        // ডিবাগিংয়ের জন্য কনসোল লগ
         console.log("AI Response:", data);
 
         if (data.status === 'success') {

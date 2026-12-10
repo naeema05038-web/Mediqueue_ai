@@ -44,36 +44,37 @@ include 'includes/header.php';
     <div class="col-md-6">
         <div class="card shadow-sm">
             <div class="card-body p-4">
-                <h3 class="text-center mb-4 text-success">Create Patient Account</h3>
+                <h3 class="text-center mb-2 text-success">Create an Account</h3>
+                <p class="text-center text-muted small mb-4">Join MediQueue to skip the waiting room.</p>
                 
                 <?php if ($error): ?>
                     <div class="alert alert-danger"><?= e($error) ?></div>
                 <?php endif; ?>
 
-                <form method="POST">
+                <form method="POST" autocomplete="off">
                     <input type="hidden" name="csrf_token" value="<?= $_SESSION['csrf_token'] ?>">
                     
                     <div class="mb-3">
                         <label class="form-label">Full Name</label>
-                        <input type="text" name="name" class="form-control" required>
+                        <input type="text" name="name" class="form-control" required placeholder="Enter your full name">
                     </div>
                     
                     <div class="mb-3">
                         <label class="form-label">Email address</label>
-                        <input type="email" name="email" class="form-control" required>
+                        <input type="email" name="email" class="form-control" required placeholder="name@example.com">
                     </div>
 
                     <div class="mb-3">
                         <label class="form-label">Phone Number</label>
-                        <input type="text" name="phone" class="form-control" required>
+                        <input type="text" name="phone" class="form-control" required placeholder="+880 1XXX XXXXXX">
                     </div>
                     
                     <div class="mb-3">
-                        <label class="form-label">Password (min 6 characters)</label>
-                        <input type="password" name="password" class="form-control" required>
+                        <label class="form-label">Password</label>
+                        <input type="password" name="password" class="form-control" required placeholder="Min 6 characters">
                     </div>
                     
-                    <button type="submit" class="btn btn-success w-100 fw-bold">Sign Up</button>
+                    <button type="submit" class="btn btn-success w-100 fw-bold py-2">Sign Up</button>
                 </form>
                 
                 <div class="text-center mt-3">
