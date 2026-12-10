@@ -102,8 +102,9 @@ Open your browser and navigate to: http://localhost/Mediqueue_ai/public/login.ph
 ### 🧑‍⚕️ Patient Access
 *   Patients create their own accounts by clicking **Sign Up** on the login page.
 *   They can choose their own email and password, which is securely hashed (`password_hash`) before being stored in the database.
+### 📁 Project Folder Structure
 
-📁 Project Folder Structure
+```text
 Mediqueue_ai/
 │
 ├── ai/                      # AI and Rule-based logic
@@ -150,4 +151,4 @@ Mediqueue_ai/
 ├── README.md                # Project documentation
 ├── design.md                # UI/UX and Architecture details
 └── AI_LOG.md                # AI usage tracking log
-
+```
