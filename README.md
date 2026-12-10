@@ -102,3 +102,53 @@ Open your browser and navigate to: http://localhost/Mediqueue_ai/public/login.ph
 ### 🧑‍⚕️ Patient Access
 *   Patients create their own accounts by clicking **Sign Up** on the login page.
 *   They can choose their own email and password, which is securely hashed (`password_hash`) before being stored in the database.
+### 📁 Project Folder Structure
+
+```text
+Mediqueue_ai/
+│
+├── ai/                      # AI and Rule-based logic
+│   ├── MCP_Server.php       # Secure tool-calling server for AI
+│   ├── PromptEngine.php     # System prompts for the AI
+│   └── UrgencyScorer.php    # Fallback rule-based triage engine
+│
+├── api/                     # JSON APIs for Fetch (AJAX) calls
+│   ├── generate_form.php    # Connects to Gemini LLM API
+│   ├── queue.php            # Handles Call, Done, Override, Cancel
+│   └── ...
+│
+├── classes/                 # PHP OOP Classes
+│   ├── Auth.php             # Login, Signup, Password Hashing
+│   ├── Queue.php            # Queue ordering logic (Urgency DESC)
+│   ├── Token.php            # Token creation and management
+│   └── ...
+│
+├── config/                  # Configuration files
+│   └── database.php         # PDO Database connection
+│
+├── public/                  # Public web root (Document Root)
+│   ├── css/                 # Custom stylesheets
+│   ├── js/                  # JavaScript files (Fetch/AJAX)
+│   ├── includes/            # Header, Footer, init.php (Sessions, CSRF)
+│   ├── index.php            # Home Page
+│   ├── login.php            # Login Page
+│   ├── signup.php           # Patient Signup Page
+│   ├── join.php             # AI Intake Form (Patient)
+│   ├── token.php            # Live Token Status (Patient)
+│   ├── queue.php            # Staff Queue Dashboard
+│   ├── serving.php          # Public Now Serving Screen
+│   ├── dashboard.php        # Admin Analytics Dashboard
+│   ├── users.php            # Admin: Manage Users
+│   ├── services.php         # Admin: Manage Services
+│   └── ...
+│
+├── sql/                     # Database files
+│   ├── schema.sql           # Database tables creation
+│   └── seed.sql             # Demo data insertion
+│
+├── .env                     # Environment variables (DB credentials, API Key)
+├── .gitignore               # Files to ignore in Git (.env)
+├── README.md                # Project documentation
+├── design.md                # UI/UX and Architecture details
+└── AI_LOG.md                # AI usage tracking log
+```
